@@ -10,7 +10,9 @@ without touching core code.
 ## Hardware
 
 - **Raspberry Pi 4** (target deployment platform)
-- **HiFiBerry DAC+ Light** — I2S audio output (hw:0,0)
+- **HiFiBerry DAC+ Light** — I2S audio output. Address it by ALSA card name
+  (`hw:sndrpihifiberry,0`), never by number: the Pi's HDMI audio devices take cards 0/1, so it
+  is typically card 2 and `hw:0,0` plays to HDMI.
 - **5 × SSD1306 OLED displays** (128x64) via I2C + TCA9548A multiplexer
 - **1 × ST7789 or ILI9341 colour TFT** (320x240) via SPI — module selector display
 - **5 × rotary encoders with push button** — 1 selector + 4 parameter encoders
@@ -48,6 +50,9 @@ Pisces.Simulator     → Pisces.Core
 - Nothing outside `Pisces.Core` may reference another non-Core Pisces project directly
 - All inter-service communication goes through `IEventBus` — services never call each other directly
 - Hardware pin numbers live **only** in `appsettings.json` and `HardwareConfig` — never hardcoded
+- **Keep GPIO 18–21 free** — they are the HiFiBerry's I2S audio pins. If the app opens them as
+  plain inputs the DAC loses its clocks and audio dies (buffer underruns, silence). Likewise
+  GPIO 8–11 are SPI (TFT) and GPIO 2/3 are I2C (OLED mux).
 
 ## Key Interfaces (Pisces.Core)
 

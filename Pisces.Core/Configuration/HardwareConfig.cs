@@ -34,7 +34,11 @@ public class EncoderConfig
     public string Slot { get; init; } = string.Empty;
     public int GpioClk { get; init; }
     public int GpioDt { get; init; }
-    public int GpioSw { get; init; }
+
+    /// <summary>The encoder's push switch pin, or omit it if that wire isn't connected
+    /// (nothing uses the parameter encoders' push switches yet, so pins are better spent
+    /// elsewhere).</summary>
+    public int? GpioSw { get; init; }
     public int DisplayIndex { get; init; }
     public int DisplayRow { get; init; }
 }
@@ -71,6 +75,14 @@ public class TftConfig
     public int GpioRst { get; init; } = 24;
     public int Width { get; init; } = 320;
     public int Height { get; init; } = 240;
+
+    /// <summary>SPI clock. The ST7789 is happy at 32 MHz on short wires; longer jumper runs
+    /// (e.g. once everything is in a case) often need it much lower, 4–8 MHz.</summary>
+    public int SpiClockHz { get; init; } = 16_000_000;
+
+    /// <summary>At startup, fill the screen red, green, blue then white — a quick check that
+    /// the panel responds and shows true colours. Off by default.</summary>
+    public bool StartupTest { get; init; } = false;
 
     /// <summary>Set true if the panel is physically mounted upside down.</summary>
     public bool Rotate180 { get; init; } = false;

@@ -27,7 +27,7 @@
 ; it's platform-specific:
 ;   Linux/ALSA : -Ma                 (all MIDI, merged)
 ;   Windows    : -M0  or  -Mm        (PortMIDI wants a number, not a name)
-;   Pi + DAC   : -odac:hw:0,0
+;   Pi + DAC   : -+rtaudio=alsa -odac:hw:sndrpihifiberry,0   (by name — the card number varies)
 ;   OSC-only   : replace -odac with -n  (no sound)
 -odac -d
 </CsOptions>

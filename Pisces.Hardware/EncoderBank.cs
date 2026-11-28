@@ -93,7 +93,8 @@ public sealed class EncoderBank : IControlInput
             TrySetup(e.Id, () =>
             {
                 SetupEncoder(e.Id, e.GpioClk, e.GpioDt);
-                SetupMomentary(e.Id, e.GpioSw, (id, ts) => EncoderPressed?.Invoke(this, new ButtonArgs(id, ts)));
+                if (e.GpioSw is int sw)
+                    SetupMomentary(e.Id, sw, (id, ts) => EncoderPressed?.Invoke(this, new ButtonArgs(id, ts)));
             });
         }
 

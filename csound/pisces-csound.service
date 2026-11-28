@@ -13,9 +13,12 @@ After=sound.target
 
 [Service]
 # Adjust the path, audio device and user for your machine.
-#   Pi + HiFiBerry:  -odac:hw:0,0
+#   Pi + HiFiBerry:  -+rtaudio=alsa -odac:hw:sndrpihifiberry,0
+#                    (by card NAME, not number — on a Pi the HDMI audio devices take
+#                    cards 0 and 1, so the HiFiBerry is often card 2 and a hardcoded
+#                    hw:0,0 silently plays to HDMI. `aplay -l` lists the cards.)
 #   desktop:         -odac
-ExecStart=/usr/bin/csound /home/pi/pisces/csound/pisces.csd -odac -Ma -d -m0
+ExecStart=/usr/bin/csound /home/pi/pisces/csound/pisces.csd -+rtaudio=alsa -odac:hw:sndrpihifiberry,0 -Ma -d -m0
 Restart=always
 RestartSec=2
 User=pi

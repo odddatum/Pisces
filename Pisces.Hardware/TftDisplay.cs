@@ -40,15 +40,19 @@ public sealed class TftDisplay : IDisplayDriver
     private readonly object _gate = new();
 
     private readonly bool _rotate180;
+    private readonly bool _startupTest;
+    private readonly int _spiClockHz;
 
     private GpioController? _gpio;
     private SpiDevice? _spi;
 
-    public TftDisplay(int displayIndex, int spiChannel, int dcPin, int rstPin, int width, int height,
-        bool rotate180, ILogger<TftDisplay> logger)
+    public TftDisplay(int displayIndex, int spiChannel, int spiClockHz, int dcPin, int rstPin, int width,
+        int height, bool rotate180, bool startupTest, ILogger<TftDisplay> logger)
     {
         DisplayIndex = displayIndex;
         _spiChannel = spiChannel;
+        _spiClockHz = spiClockHz;
+        _startupTest = startupTest;
         _dcPin = dcPin;
         _rstPin = rstPin;
         Width = width;
@@ -74,18 +78,21 @@ public sealed class TftDisplay : IDisplayDriver
 
             _spi = SpiDevice.Create(new SpiConnectionSettings(0, _spiChannel)
             {
-                ClockFrequency = 32_000_000,
+                ClockFrequency = _spiClockHz,
                 Mode = SpiMode.Mode0,
                 DataBitLength = 8,
             });
 
             HardwareReset();
             RunInitSequence();
+            if (_startupTest)
+                RunColourTest();
             lock (_gate) FillScreen(ColorBg);
             Flush();
 
             IsConnected = true;
-            _logger.LogInformation("TFT ready on spi0.{Channel} ({W}x{H})", _spiChannel, Width, Height);
+            _logger.LogInformation("TFT ready on spi0.{Channel} ({W}x{H}) at {Mhz:0.#} MHz",
+                _spiChannel, Width, Height, _spiClockHz / 1_000_000.0);
         }
         catch (Exception ex)
         {
@@ -224,6 +231,18 @@ public sealed class TftDisplay : IDisplayDriver
         Command(0x13);              // normal display mode on
         Command(0x29);              // display on
         Thread.Sleep(50);
+    }
+
+    // Red, green, blue, white — if the first two come up as blue then green, red and
+    // blue are swapped (see the class remarks about MADCTL's colour-order bit).
+    private void RunColourTest()
+    {
+        foreach (var colour in new ushort[] { 0xF800, 0x07E0, 0x001F, 0xFFFF })
+        {
+            lock (_gate) FillScreen(colour);
+            Flush();
+            Thread.Sleep(500);
+        }
     }
 
     // Landscape (width >= height) sets row/column exchange + mirror; portrait is the

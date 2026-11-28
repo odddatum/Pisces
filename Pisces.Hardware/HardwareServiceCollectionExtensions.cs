@@ -61,8 +61,9 @@ public static class HardwareServiceCollectionExtensions
                 .ToList();
 
             displays.Add(new TftDisplay(
-                TftDisplayIndex, hw.TftDisplay.SpiChannel, hw.TftDisplay.GpioDc, hw.TftDisplay.GpioRst,
-                hw.TftDisplay.Width, hw.TftDisplay.Height, hw.TftDisplay.Rotate180,
+                TftDisplayIndex, hw.TftDisplay.SpiChannel, hw.TftDisplay.SpiClockHz,
+                hw.TftDisplay.GpioDc, hw.TftDisplay.GpioRst,
+                hw.TftDisplay.Width, hw.TftDisplay.Height, hw.TftDisplay.Rotate180, hw.TftDisplay.StartupTest,
                 loggerFactory.CreateLogger<TftDisplay>()));
 
             return displays;
