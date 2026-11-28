@@ -84,8 +84,7 @@ public sealed class JsonPatchRepository : IPatchRepository
         try
         {
             Directory.CreateDirectory(_dir);
-            await using var stream = File.Create(PathFor(patch.Id));
-            await JsonSerializer.SerializeAsync(stream, patch, JsonOptions, ct);
+            await AtomicJsonFile.WriteAsync(PathFor(patch.Id), patch, JsonOptions, ct);
         }
         finally { _lock.Release(); }
     }

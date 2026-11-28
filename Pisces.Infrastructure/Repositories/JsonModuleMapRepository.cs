@@ -109,8 +109,7 @@ public sealed class JsonModuleMapRepository : IModuleMap
     private async Task PersistAsync(List<Module> modules, CancellationToken ct)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
-        await using var stream = File.Create(_filePath);
-        await JsonSerializer.SerializeAsync(stream, modules, JsonOptions, ct);
+        await AtomicJsonFile.WriteAsync(_filePath, modules, JsonOptions, ct);
         _cache = modules;
     }
 }
